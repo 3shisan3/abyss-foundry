@@ -2,12 +2,14 @@
   "id": "abyss-foundry",
   "name": "深渊热泉",
   "phase": "P0",
-  "milestone": "项目初始化",
-  "repo": "",
-  "url": "",
-  "deploy_status": "local",
-  "next_step": "P0 可玩骨架",
+  "milestone": "项目初始化：深渊热泉生态自动化立项，PLAN 已按主题定制",
+  "repo": "https://github.com/3shisan3/abyss-foundry",
+  "url": "https://3shisan3.github.io/abyss-foundry/",
+  "deploy_status": "live",
+  "next_step": "P0 可玩骨架：铺设生物→代谢产出→产能结算的核心循环，第一个热泉层可从铺设玩到结算",
   "blocked": false,
   "blocked_reason": "",
-  "updated_at": "2026-12-08"
+  "updated_at": "2026-12-08T21:42:16+08:00",
+  "workload": "M",
+  "lane_reason": "命中 0.0 第 3、4 条：真实像素贴图与音效素材包（>100KB、分层懒加载），多层热泉关卡资源合计 >1MB"
 }
