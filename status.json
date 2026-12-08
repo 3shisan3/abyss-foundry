@@ -1,0 +1,13 @@
+{
+  "id": "abyss-foundry",
+  "name": "深渊热泉",
+  "phase": "P0",
+  "milestone": "项目初始化",
+  "repo": "",
+  "url": "",
+  "deploy_status": "local",
+  "next_step": "P0 可玩骨架",
+  "blocked": false,
+  "blocked_reason": "",
+  "updated_at": "2026-12-08"
+}
