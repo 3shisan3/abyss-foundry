@@ -1,0 +1,158 @@
+/**
+ * 深渊热泉 — 3 个热泉层 × 5 场生态回合（共 15 场生态回合）关卡数据
+ * 每个热泉层对应独立的素材分包（layer1 / layer2 / layer3），按层懒加载。
+ */
+
+export const LAYERS = [
+  {
+    id: 1,
+    pack: 'layer1',
+    name: '浅层热泉带',
+    subtitle: '水深 450m · 翡翠硫磺浅棚',
+    theme: {
+      bgTop: '#071c26',
+      bgBottom: '#040e16',
+      tileTint: 'rgba(14, 72, 86, 0.34)',
+      gridLine: 'rgba(56, 189, 248, 0.16)',
+      ventGlow: 'rgba(52, 211, 153, 0.45)',
+      accent: '#2dd4bf',
+      groundA: 'l1_ground_a',
+      groundB: 'l1_ground_b',
+      ventSprite: 'l1_vent',
+      rockSprites: ['l1_rock_a', 'l1_rock_b'],
+      decorSprites: ['l1_crystal_a', 'l1_crystal_b'],
+      relicSprite: 'l1_relic',
+      enterSfx: 'sfx_l1_enter',
+      ventSfx: 'sfx_l1_vent',
+      chimeSfx: 'sfx_l1_chime',
+    },
+    cols: 7,
+    rows: 5,
+    startSpores: 135,
+    baseTickInterval: 1.0,
+    vents: [
+      { x: 1, y: 2, power: 1.0 },
+      { x: 5, y: 2, power: 1.0 },
+    ],
+    rocks: [
+      { x: 3, y: 1 },
+      { x: 3, y: 3 },
+    ],
+    relicSockets: [
+      { x: 3, y: 2, bonus: 0.35, label: '富矿石板 +35%' },
+    ],
+    // 预置 1 只初始硫菌管虫引导食物链起点？留给玩家亲手铺设更有成就感，但在第1回合高亮热泉旁可铺位！
+    rounds: [
+      { round: 1, name: '初探硫磺泉', quota: 320, time: 50, grantSpores: 0, hint: '在热泉旁铺设「硫菌管虫」→ 邻接「蓝磷水螅」形成2阶食物链！' },
+      { round: 2, name: '双脉扩张', quota: 850, time: 52, grantSpores: 65, hint: '接入「热泉赤蟹」冲刺3阶倍率，或用「生态导管」连通第二处热泉！' },
+      { round: 3, name: '增压共振', quota: 1800, time: 55, grantSpores: 85, hint: '在多只生物中央放入「增压分流泵」，或架设「催化浓缩阀」跨越岩脊！' },
+      { round: 4, name: '幽光深潜', quota: 3400, time: 58, grantSpores: 110, hint: '串联「幽光乌贼」达成 4 阶完整食物链（×2.45 全局倍率）！' },
+      { round: 5, name: '浅层潮汐峰', quota: 5600, time: 62, grantSpores: 140, hint: '最终潮汐考核！全力扩张热泉产链，突破浅层封锁！' },
+    ],
+  },
+  {
+    id: 2,
+    pack: 'layer2',
+    name: '中层黑烟囱',
+    subtitle: '水深 2,400m · 熔岩玄武烟囱群',
+    theme: {
+      bgTop: '#241016',
+      bgBottom: '#0d060a',
+      tileTint: 'rgba(124, 45, 18, 0.30)',
+      gridLine: 'rgba(251, 146, 60, 0.18)',
+      ventGlow: 'rgba(249, 115, 22, 0.52)',
+      accent: '#fb923c',
+      groundA: 'l2_ground_a',
+      groundB: 'l2_ground_b',
+      ventSprite: 'l2_vent_hot',
+      rockSprites: ['l2_rock_a', 'l2_rock_b'],
+      decorSprites: ['l2_ridge', 'l2_structure'],
+      relicSprite: 'l2_relic',
+      enterSfx: 'sfx_l2_enter',
+      ventSfx: 'sfx_l2_vent',
+      chimeSfx: 'sfx_l2_chime',
+    },
+    cols: 8,
+    rows: 5,
+    startSpores: 170,
+    baseTickInterval: 0.9,
+    vents: [
+      { x: 1, y: 1, power: 1.2 },
+      { x: 6, y: 1, power: 1.2 },
+      { x: 3, y: 4, power: 1.25 },
+    ],
+    rocks: [
+      { x: 3, y: 1 },
+      { x: 4, y: 1 },
+      { x: 2, y: 3 },
+      { x: 5, y: 3 },
+    ],
+    relicSockets: [
+      { x: 3, y: 2, bonus: 0.45, label: '黑烟囱晶座 +45%' },
+      { x: 4, y: 2, bonus: 0.45, label: '黑烟囱晶座 +45%' },
+    ],
+    rounds: [
+      { round: 1, name: '黑烟囱初燃', quota: 680, time: 48, grantSpores: 0, hint: '新解锁「熔岩蠕虫」：直连热泉输出磷光原液，并增幅四邻 +20%！' },
+      { round: 2, name: '玄武岩峡谷', quota: 1600, time: 50, grantSpores: 85, hint: '用「催化浓缩阀」直接建在岩脊上跨障导流，激活双晶座！' },
+      { round: 3, name: '三泉合流', quota: 3200, time: 52, grantSpores: 110, hint: '连通底部高压热泉口，构建多条赤蟹→乌贼高阶链！' },
+      { round: 4, name: '地幔压力潮', quota: 5600, time: 55, grantSpores: 135, hint: '利用「热泉聚能槽」补充孢子，迅速铺满高阶生物！' },
+      { round: 5, name: '黑烟囱大喷发', quota: 9000, time: 58, grantSpores: 165, hint: '中层终极喷发！稳住 4 阶生态网络，向深渊海沟进发！' },
+    ],
+  },
+  {
+    id: 3,
+    pack: 'layer3',
+    name: '深渊海沟核',
+    subtitle: '水深 9,800m · 超高压冥渊裂谷',
+    theme: {
+      bgTop: '#160a2c',
+      bgBottom: '#06030e',
+      tileTint: 'rgba(88, 28, 135, 0.30)',
+      gridLine: 'rgba(192, 132, 252, 0.2)',
+      ventGlow: 'rgba(192, 132, 252, 0.55)',
+      accent: '#c084fc',
+      groundA: 'l3_ground_a',
+      groundB: 'l3_ground_b',
+      ventSprite: 'l3_vent',
+      rockSprites: ['l3_spire_a', 'l3_spire_b'],
+      decorSprites: ['l3_coral_a', 'l3_coral_b'],
+      relicSprite: 'l3_relic',
+      enterSfx: 'sfx_l3_enter',
+      ventSfx: 'sfx_l3_vent',
+      chimeSfx: 'sfx_l3_chime',
+    },
+    cols: 8,
+    rows: 6,
+    startSpores: 220,
+    baseTickInterval: 0.82,
+    vents: [
+      { x: 1, y: 1, power: 1.35 },
+      { x: 6, y: 1, power: 1.35 },
+      { x: 1, y: 4, power: 1.35 },
+      { x: 6, y: 4, power: 1.35 },
+    ],
+    rocks: [
+      { x: 3, y: 0 },
+      { x: 4, y: 0 },
+      { x: 3, y: 5 },
+      { x: 4, y: 5 },
+      { x: 2, y: 2 },
+      { x: 5, y: 3 },
+    ],
+    relicSockets: [
+      { x: 3, y: 2, bonus: 0.55, label: '冥渊聚能碑 +55%' },
+      { x: 4, y: 3, bonus: 0.55, label: '冥渊聚能碑 +55%' },
+    ],
+    rounds: [
+      { round: 1, name: '冥渊裂谷', quota: 1100, time: 48, grantSpores: 0, hint: '新解锁「深海冥鳐」：吞吐深渊精粹触发 5 阶共鸣（×3.3 倍率）！' },
+      { round: 2, name: '四角热脉', quota: 2600, time: 50, grantSpores: 110, hint: '四角热泉齐发，善用熔岩蠕虫快速过渡到赤蟹与乌贼！' },
+      { round: 3, name: '超高压生态网', quota: 5400, time: 52, grantSpores: 140, hint: '将幽光乌贼接入「深海冥鳐」并覆盖增压分流泵！' },
+      { round: 4, name: '海沟脉动', quota: 9500, time: 55, grantSpores: 175, hint: '利用双冥渊聚能碑与催化浓缩阀引爆超额产能！' },
+      { round: 5, name: '深渊核心觉醒', quota: 15000, time: 60, grantSpores: 220, hint: '终极生态考核！打造满载五阶食物链，征服深渊热泉！' },
+    ],
+  },
+];
+
+export function getLayerConfig(layerId) {
+  return LAYERS.find((l) => l.id === layerId) || LAYERS[0];
+}

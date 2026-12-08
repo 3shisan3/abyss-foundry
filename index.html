@@ -2,90 +2,313 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>深渊热泉 — 施工中</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      line-height: 1.6;
-    }
-    .card {
-      width: 100%;
-      max-width: 520px;
-      padding: 32px 28px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-      text-align: center;
-    }
-    .badge {
-      display: inline-block;
-      margin-bottom: 14px;
-      padding: 4px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 999px;
-    }
-    h1 {
-      font-size: 28px;
-      margin-bottom: 12px;
-    }
-    .desc {
-      color: #cbd5e1;
-      font-size: 15px;
-      margin-bottom: 20px;
-    }
-    .notice {
-      padding: 14px 16px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      color: var(--muted);
-      font-size: 13px;
-      text-align: left;
-    }
-    .meta {
-      margin-top: 20px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>深渊热泉 · Abyss Foundry — 深海生态食物链自动化</title>
+  <link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
-  <main class="card">
-    <span class="badge">P0 准备中</span>
-    <h1>深渊热泉 施工中</h1>
-    <p class="desc">深海热泉生态自动化：把热泉生物串成食物链生产链，一种生物的代谢物是另一种的燃料，在有限热泉口上抢产能并扩张</p>
-    <div class="notice">
-      当前页面为项目初始化占位页，用于验证仓库与 GitHub Pages 部署链路；后续将在 <strong>P0 可玩骨架</strong> 阶段被真实游戏页面与入口逻辑替换。
+  <div id="app">
+    <!-- ================= 状态 1：开始界面 ================= -->
+    <section id="screen-start" class="screen active" aria-label="开始界面">
+      <div class="start-shell panel-ornate">
+        <header class="start-header">
+          <div class="brand-row">
+            <span class="version-pill" id="version-badge">v0.2.0</span>
+            <button id="btn-start-mute" class="icon-btn" type="button" title="切换静音" aria-label="切换静音">
+              <img src="assets/core/icons/audioOn.png" alt="音效">
+            </button>
+          </div>
+          <h1 class="game-title">深渊热泉</h1>
+          <p class="game-subtitle">ABYSS FOUNDRY · 深海热泉生态食物链自动化</p>
+          <p class="game-hook">一种生物的代谢物，就是下一阶生物的燃料。在有限热泉口铺设生物与导管，串联高阶食物链抢夺生态产能！</p>
+        </header>
+
+        <!-- 食物链图谱预览（真实像素精灵） -->
+        <div class="chain-preview" aria-label="生态食物链示例">
+          <div class="chain-node">
+            <img src="assets/layer1/vent.png" alt="热泉口">
+            <span>热泉口</span>
+            <small>地热硫流</small>
+          </div>
+          <span class="chain-arrow">→</span>
+          <div class="chain-node">
+            <img src="assets/layer1/org_polyp_0.png" alt="硫菌管虫" class="pixel">
+            <span>硫菌管虫</span>
+            <small>有机菌丝</small>
+          </div>
+          <span class="chain-arrow">→</span>
+          <div class="chain-node">
+            <img src="assets/layer1/org_hydra_0.png" alt="蓝磷水螅" class="pixel">
+            <span>蓝磷水螅</span>
+            <small>磷光原液</small>
+          </div>
+          <span class="chain-arrow">→</span>
+          <div class="chain-node">
+            <img src="assets/layer1/org_crab_0.png" alt="热泉赤蟹" class="pixel">
+            <span>热泉赤蟹</span>
+            <small>甲壳热核</small>
+          </div>
+          <span class="chain-arrow">→</span>
+          <div class="chain-node">
+            <img src="assets/layer1/org_squid_0.png" alt="幽光乌贼" class="pixel">
+            <span>幽光乌贼</span>
+            <small>深渊精粹</small>
+          </div>
+        </div>
+
+        <!-- 3 个热泉层选择 -->
+        <div class="layer-selector" id="layer-selector" aria-label="选择热泉层"></div>
+
+        <div class="start-stats">
+          <div class="stat-chip">
+            <img src="assets/core/icons/trophy.png" alt="最高分">
+            <span>历史最高分：<strong id="start-best-score">0</strong></span>
+          </div>
+          <div class="stat-chip">
+            <img src="assets/core/icons/star.png" alt="累计回合">
+            <span>累计突破回合：<strong id="start-rounds-cleared">0</strong></span>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button id="btn-start" class="btn-primary" type="button">
+            <img src="assets/core/icons/play.png" alt="">
+            <span>潜入所选热泉层</span>
+          </button>
+          <button id="btn-start-guide" class="btn-secondary" type="button">
+            <img src="assets/core/icons/information.png" alt="">
+            <span>生态玩法说明</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 状态 2：对局界面 ================= -->
+    <section id="screen-play" class="screen" aria-label="对局界面">
+      <!-- 顶部实时数值 HUD -->
+      <header class="hud-bar">
+        <div class="hud-left">
+          <div class="hud-badge layer-pill">
+            <span id="hud-layer-name">浅层热泉带</span>
+            <strong id="hud-round">1 / 5</strong>
+          </div>
+          <div class="hud-metric quota-metric">
+            <div class="metric-top">
+              <span class="metric-label">回合产能配额</span>
+              <span class="metric-val" id="hud-quota">0 / 240</span>
+            </div>
+            <div class="quota-track">
+              <div class="quota-fill" id="hud-quota-bar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-pill" title="剩余回合时间">
+            <img src="assets/core/icons/warning.png" alt="倒计时">
+            <span class="pill-k">时间</span>
+            <strong id="hud-timer">50.0s</strong>
+          </div>
+          <div class="hud-pill spore-pill" title="生物孢子（建造资源）">
+            <img src="assets/core/sprites/gem_biomat.png" alt="孢子">
+            <span class="pill-k">孢子</span>
+            <strong id="hud-spores">135</strong>
+          </div>
+          <div class="hud-pill chain-pill" title="最高食物链阶数与倍率">
+            <img src="assets/core/icons/star.png" alt="链倍率">
+            <span class="pill-k">食物链</span>
+            <strong id="hud-chain">0阶 ×1.0</strong>
+          </div>
+          <div class="hud-pill rate-pill" title="每秒代谢产能">
+            <img src="assets/core/icons/power.png" alt="产速">
+            <span class="pill-k">产速</span>
+            <strong id="hud-rate">+0/拍</strong>
+          </div>
+          <div class="hud-pill score-pill" title="本局总分">
+            <img src="assets/core/icons/trophy.png" alt="总分">
+            <span class="pill-k">总分</span>
+            <strong id="hud-score">0</strong>
+          </div>
+        </div>
+
+        <div class="hud-controls">
+          <button id="btn-surge" class="action-btn surge-btn" type="button" title="触发地热脉动（快捷键 E）">
+            <img src="assets/core/icons/power.png" alt="脉动">
+            <span id="surge-label">脉动</span>
+          </button>
+          <button id="btn-speed" class="icon-btn" type="button" title="切换 1× / 2× 流速（快捷键 F）">
+            <img src="assets/core/icons/fastForward.png" alt="加速">
+            <span id="speed-label">1×</span>
+          </button>
+          <button id="btn-pause" class="icon-btn" type="button" title="暂停 / 继续（Space / Esc）" aria-label="暂停">
+            <img src="assets/core/icons/pause.png" alt="暂停">
+          </button>
+          <button id="btn-mute" class="icon-btn" type="button" title="静音（M）" aria-label="静音">
+            <img src="assets/core/icons/audioOn.png" alt="静音">
+          </button>
+          <button id="btn-help" class="icon-btn" type="button" title="玩法说明" aria-label="玩法说明">
+            <img src="assets/core/icons/information.png" alt="说明">
+          </button>
+          <button id="btn-restart" class="icon-btn" type="button" title="重开本层（R）" aria-label="重开">
+            <img src="assets/core/icons/return.png" alt="重开">
+          </button>
+        </div>
+      </header>
+
+      <!-- 主对局区：海床画布 + 底部/侧边建造坞 -->
+      <div class="play-body">
+        <div class="stage-column">
+          <div class="status-strip">
+            <div class="inspector-text" id="tile-inspector">
+              <span class="badge-tag" id="inspector-badge">提示</span>
+              <span id="inspector-msg">在热泉旁放置「硫菌管虫」→ 邻接「蓝磷水螅」形成食物链！</span>
+            </div>
+            <div class="relic-bar" id="relic-bar" aria-label="已拥有生态遗物"></div>
+          </div>
+
+          <div class="canvas-stage" id="stage-wrap">
+            <canvas id="game-canvas" aria-label="深渊热泉海床棋盘"></canvas>
+            <div id="toast-banner" class="toast-banner" aria-live="polite"></div>
+            <div id="loading-overlay" class="loading-overlay hidden">
+              <div class="loading-box">正在按层加载深海生态素材包...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 建造工具坞（生物 + 管道部件 + 拆除） -->
+        <aside class="build-dock" id="build-dock" aria-label="生物与管道建造坞">
+          <div class="dock-section">
+            <div class="dock-heading">深海生物（食物链）</div>
+            <div class="tool-grid" id="organism-tools"></div>
+          </div>
+          <div class="dock-section">
+            <div class="dock-heading">管道与热泉部件</div>
+            <div class="tool-grid" id="conduit-tools"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= 状态 3：结算界面 ================= -->
+    <section id="screen-result" class="screen" aria-label="结算界面">
+      <div class="result-shell panel-ornate">
+        <div class="result-badge" id="result-badge">生态结算</div>
+        <h2 id="result-title">热泉层突破！</h2>
+        <p id="result-desc" class="result-desc">成功打通浅层热泉生态产链。</p>
+
+        <div class="result-stars" id="result-stars" aria-label="星级评价"></div>
+
+        <div class="result-grid">
+          <div class="res-box">
+            <span>本局总分</span>
+            <strong id="res-score">0</strong>
+          </div>
+          <div class="res-box">
+            <span>历史最高</span>
+            <strong id="res-best">0</strong>
+          </div>
+          <div class="res-box">
+            <span>通过回合</span>
+            <strong id="res-rounds">0 / 5</strong>
+          </div>
+          <div class="res-box">
+            <span>最高食物链</span>
+            <strong id="res-chain">0 阶</strong>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-result-next" class="btn-primary hidden" type="button">
+            <img src="assets/core/icons/play.png" alt="">
+            <span>潜入下一热泉层</span>
+          </button>
+          <button id="btn-result-restart" class="btn-primary" type="button">
+            <img src="assets/core/icons/return.png" alt="">
+            <span>一键重开本层</span>
+          </button>
+          <button id="btn-result-menu" class="btn-secondary" type="button">
+            <span>返回热泉地图</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 弹窗：回合遗物三选一 ================= -->
+    <div id="modal-relic" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="relic-modal-title">
+      <div class="modal-card panel-ornate">
+        <div class="modal-kicker">生态回合突破 · 遗物石板构筑</div>
+        <h3 id="relic-modal-title">选择一块深海遗物石板</h3>
+        <p id="relic-modal-sub" class="modal-sub">原有海床生物链将完整保留，选择一项永久增益进入下一回合。</p>
+        <div class="relic-choices" id="relic-choices"></div>
+      </div>
     </div>
-    <p class="meta">项目 ID：abyss-foundry · 技术栈：HTML5 / Canvas / 待定 · 初始化日期：2026-12-08</p>
-  </main>
+
+    <!-- ================= 弹窗：暂停菜单 ================= -->
+    <div id="modal-pause" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="modal-card compact panel-ornate">
+        <h3 id="pause-title">深潜已暂停</h3>
+        <p id="pause-reason" class="modal-sub">生态代谢与倒计时已冻结。</p>
+        <div class="modal-stack">
+          <button id="btn-resume" class="btn-primary" type="button">
+            <img src="assets/core/icons/play.png" alt="">
+            <span>继续对局</span>
+          </button>
+          <button id="btn-pause-restart" class="btn-secondary" type="button">
+            <img src="assets/core/icons/return.png" alt="">
+            <span>一键重开本层</span>
+          </button>
+          <button id="btn-abandon" class="btn-danger" type="button">
+            <img src="assets/core/icons/cross.png" alt="">
+            <span>提前结束并结算</span>
+          </button>
+          <button id="btn-pause-menu" class="btn-secondary" type="button">
+            <span>返回主界面</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 弹窗：首次引导 / 生态规则 ================= -->
+    <div id="modal-guide" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div class="modal-card guide-card panel-ornate">
+        <div class="modal-kicker">15 秒速懂深渊热泉</div>
+        <h3 id="guide-title">食物链即生产链</h3>
+        <div class="guide-steps">
+          <div class="guide-step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <strong>热泉生菌：</strong>先在发光的<strong>热泉口</strong>上下左右放置「硫菌管虫」，吸收地热硫流产出「有机菌丝」。
+            </div>
+          </div>
+          <div class="guide-step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <strong>链式放大：</strong>在管虫旁放「蓝磷水螅」→ 接「热泉赤蟹」→ 接「幽光乌贼」。每多 1 阶食物链，全局产能倍率飙升（最高 ×3.3）！
+            </div>
+          </div>
+          <div class="guide-step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <strong>导管跨障与配额：</strong>空间不够就用「生态导管」引流，「增压分流泵」增幅四邻，「催化浓缩阀」直接建在岩脊上跨障催化！倒计时结束前达标即可选遗物晋级；未达标则生态崩溃失败。
+            </div>
+          </div>
+        </div>
+        <div class="guide-keys">
+          <span>快捷键：<code>1–8</code> 选工具</span>
+          <span><code>X</code> 拆除回收(返80%)</span>
+          <span><code>E</code> 地热脉动</span>
+          <span><code>F</code> 加速</span>
+          <span><code>Space</code> 暂停</span>
+          <span><code>M</code> 静音</span>
+        </div>
+        <button id="btn-guide-close" class="btn-primary" type="button">
+          <img src="assets/core/icons/checkmark.png" alt="">
+          <span>明白了，开始铺设！</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
 </body>
 </html>
