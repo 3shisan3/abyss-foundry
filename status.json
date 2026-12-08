@@ -1,15 +1,16 @@
 {
   "id": "abyss-foundry",
   "name": "深渊热泉",
-  "phase": "P0",
-  "milestone": "项目初始化：深渊热泉生态自动化立项（B 轨成立——按终局预期命中 0.0 第 3、4 条）",
+  "version": "0.2.0",
+  "phase": "P2",
+  "milestone": "完成 P0 可玩骨架与 P1 完整循环：食物链代谢产链、3 热泉层×5 生态回合（15 回合）、6 种深海生物与 4 种管道/热泉部件、遗物石板三选一、144 个真实 CC0 贴图与音效按层懒加载（实测 1.95MB）、最高分持久化、暂停/切后台自动暂停/静音与首次引导；线上 200 验收通过",
   "repo": "https://github.com/3shisan3/abyss-foundry",
   "url": "https://3shisan3.github.io/abyss-foundry/",
-  "deploy_status": "live",
-  "next_step": "P0 可玩骨架：铺设生物→代谢产出→产能结算的核心循环，第一个热泉层可从铺设玩到结算；素材按层分包懒加载，终局运行时预估 1.35–3.0MB",
+  "deploy_status": "ok",
+  "next_step": "P2 打磨与移动端：390×844 竖屏与 844×390 横屏全量触屏打完一局复测、同屏 ≥60 生物性能压测（≥45fps）、视觉反馈动效与边界连点加固",
   "blocked": false,
   "blocked_reason": "",
-  "updated_at": "2026-12-08T23:40:00+08:00",
+  "updated_at": "2026-12-09T01:00:00+08:00",
   "workload": "M",
-  "lane_reason": "命中 0.0 第 3、4 条（按终局预期，非当前骨架）：深海生物多帧贴图 + 管道/热泉/机械 UI + 环境音效，子集取自共享库 CC0 包（tiny-dungeon/tiny-battle/pixel-platformer + sci-fi-rts/sokoban/ui-pack/fantasy-ui/game-icons + interface-sounds/rpg-audio/8bit-sfx），终局运行时预估 1.35–3.0MB >1MB 且需按层分包懒加载；P2 完成后用 ops/measure-game-footprint.py 实测复判，若实测 <300KB 素材且无需分包则改判 A 轨并补单文件进大厅"
+  "lane_reason": "命中 0.0 第 3、4 条（已实测）：144 个真实 CC0 贴图与 OGG/WAV 音效按层分包懒加载（core/audio_core/layer1/layer2/layer3），ops/measure-game-footprint.py 实测素材 1.82MB、运行时总计 1.95MB >1MB"
 }
