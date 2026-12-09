@@ -23,6 +23,7 @@ export class MetabolismEngine {
     this.packets = [];
     this.popups = [];
     this.ripples = [];
+    this.metabFx = [];
     this.relics = [];
     this.relicEffects = this._emptyEffects();
 
@@ -83,6 +84,7 @@ export class MetabolismEngine {
     this.packets = [];
     this.popups = [];
     this.ripples = [];
+    this.metabFx = [];
     this.relics = [];
     this.relicEffects = this._emptyEffects();
 
@@ -225,7 +227,7 @@ export class MetabolismEngine {
     return { ok: false, reason: '无效操作' };
   }
 
-  applyTool(x, y, tool) {
+  applyTool(x, y, tool, opts = {}) {
     const check = this.canPlace(x, y, tool);
     if (!check.ok) return { ok: false, reason: check.reason };
 
@@ -236,7 +238,7 @@ export class MetabolismEngine {
       this.spores += refund;
       this._addPopup(x, y, `+${refund} 孢子`, '#94a3b8');
       this._addRipple(x, y, '#94a3b8');
-      this.recalculateNetwork();
+      if (!opts.deferRecalc) this.recalculateNetwork();
       return { ok: true, action: 'demolish', refund };
     }
 
@@ -272,7 +274,7 @@ export class MetabolismEngine {
       this._addRipple(x, y, CONDUITS[tool.id].accent);
     }
 
-    this.recalculateNetwork();
+    if (!opts.deferRecalc) this.recalculateNetwork();
     return {
       ok: true,
       action: tool.kind,
@@ -280,6 +282,7 @@ export class MetabolismEngine {
       cost,
       activeNow: cell.entity?.status === 'active',
       chainDepth: this.stats.maxChainDepth,
+      chainMultiplier: this.stats.chainMultiplier,
     };
   }
 
@@ -597,6 +600,7 @@ export class MetabolismEngine {
       activeOrganisms: activeCount,
       starvedOrganisms: starvedCount,
       totalOrganisms: organisms.length,
+      totalConduits: conduits.length,
       tickInterval,
     };
   }
@@ -617,6 +621,7 @@ export class MetabolismEngine {
     this.spores += gainedSpores;
 
     // 触发所有运转生物的代谢动画与数字浮窗
+    let fxBudget = 16;
     for (let y = 0; y < this.rows; y++) {
       for (let x = 0; x < this.cols; x++) {
         const cell = this.grid[y][x];
@@ -629,6 +634,18 @@ export class MetabolismEngine {
           }
           if (isSurge) {
             this._addRipple(x, y, '#fde047');
+          }
+          // 真实代谢物精灵从生物头顶升起（限量，避免大场面刷爆粒子）
+          if (fxBudget > 0 && this.metabFx.length < 64) {
+            const outMeta = METABOLITES[ORGANISMS[cell.entity.id].output];
+            this.metabFx.push({
+              x: x + 0.25 + Math.random() * 0.5,
+              y: y + 0.15,
+              key: outMeta?.sprite || 'meta_biomat',
+              life: 1.0,
+              vy: 0.55 + Math.random() * 0.35,
+            });
+            fxBudget -= 1;
           }
         }
       }
@@ -711,6 +728,12 @@ export class MetabolismEngine {
       const r = this.ripples[i];
       r.life -= dt * 1.8;
       if (r.life <= 0) this.ripples.splice(i, 1);
+    }
+    for (let i = this.metabFx.length - 1; i >= 0; i--) {
+      const f = this.metabFx[i];
+      f.life -= dt * 1.25;
+      f.y -= f.vy * dt;
+      if (f.life <= 0) this.metabFx.splice(i, 1);
     }
 
     // 倒计时与代谢节拍

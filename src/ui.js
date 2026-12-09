@@ -12,6 +12,10 @@ export class UIController {
     this.assets = assetManager;
     this.cb = callbacks;
     this.toastTimer = null;
+    this.tipTimer = null;
+    this.bannerTimer = null;
+    this.countRaf = null;
+    this._lastHud = { spores: null, score: null, chain: null, quotaPct: null };
 
     this.el = {
       screenStart: document.getElementById('screen-start'),
@@ -49,6 +53,18 @@ export class UIController {
       relicBar: document.getElementById('relic-bar'),
       toastBanner: document.getElementById('toast-banner'),
       loadingOverlay: document.getElementById('loading-overlay'),
+      tileTip: document.getElementById('tile-tip'),
+      chainBanner: document.getElementById('chain-banner'),
+      fxFlash: document.getElementById('fx-flash'),
+      coachLayer: document.getElementById('coach-layer'),
+      coachMark: document.getElementById('coach-mark'),
+      coachBubble: document.getElementById('coach-bubble'),
+      coachStep: document.getElementById('coach-step'),
+      coachText: document.getElementById('coach-text'),
+      btnCoachSkip: document.getElementById('btn-coach-skip'),
+      hudFps: document.getElementById('hud-fps'),
+      resultFx: document.getElementById('result-fx'),
+      resultShell: document.querySelector('#screen-result .result-shell'),
 
       orgTools: document.getElementById('organism-tools'),
       conduitTools: document.getElementById('conduit-tools'),
@@ -105,6 +121,7 @@ export class UIController {
     this.el.btnPauseMenu.addEventListener('click', () => this.cb.onReturnMenu());
 
     this.el.btnGuideClose.addEventListener('click', () => this.cb.onCloseGuide());
+    this.el.btnCoachSkip.addEventListener('click', () => this.cb.onSkipCoach());
   }
 
   setScreen(name) {
@@ -114,6 +131,8 @@ export class UIController {
     if (name !== 'play') {
       this.showPause(false);
       this.showRelicModal(false);
+      this.hideCoach();
+      this.hideTileTip();
     }
   }
 
@@ -270,6 +289,27 @@ export class UIController {
     this.el.hudRate.textContent = `+${engine.stats.yieldPerTick}/拍`;
     this.el.hudScore.textContent = String(Math.floor(engine.totalScore));
 
+    // 数值跳动反馈：增量变化时给对应 HUD 模块一个短促放大
+    const nextHud = {
+      spores: Math.floor(engine.spores),
+      score: Math.floor(engine.totalScore),
+      chain: `${engine.stats.maxChainDepth}:${engine.stats.chainMultiplier}`,
+      quotaPct: pct,
+    };
+    if (this._lastHud.spores !== null && nextHud.spores > this._lastHud.spores) {
+      this._bump(this.el.hudSpores.closest('.hud-pill'));
+    }
+    if (this._lastHud.score !== null && nextHud.score > this._lastHud.score) {
+      this._bump(this.el.hudScore.closest('.hud-pill'));
+    }
+    if (this._lastHud.chain !== null && nextHud.chain !== this._lastHud.chain) {
+      this._bump(this.el.hudChain.closest('.hud-pill'));
+    }
+    if (this._lastHud.quotaPct !== null && pct > this._lastHud.quotaPct) {
+      this._bump(this.el.hudQuotaBar.closest('.quota-metric'));
+    }
+    this._lastHud = nextHud;
+
     // 地热脉动冷却状态
     if (engine.surgeCooldown > 0.05) {
       this.el.btnSurge.disabled = true;
@@ -332,6 +372,7 @@ export class UIController {
   showRelicModal(visible, roundInfo = null, choices = []) {
     this.el.modalRelic.classList.toggle('hidden', !visible);
     if (!visible) return;
+    this._relicPicked = false;
     if (roundInfo) {
       this.el.relicModalSub.textContent = `已完成「${roundInfo.name}」（时间奖励 +${roundInfo.timeBonus} 分）！选一块石板进入下一回合。`;
     }
@@ -348,7 +389,15 @@ export class UIController {
         <strong>${relic.name}</strong>
         <p>${relic.desc}</p>
       `;
-      card.addEventListener('click', () => this.cb.onPickRelic(relic.id));
+      card.addEventListener('click', () => {
+        if (this._relicPicked) return;
+        this._relicPicked = true;
+        this.el.relicChoices.querySelectorAll('.relic-card').forEach((c) => {
+          c.disabled = true;
+          c.classList.add('picked');
+        });
+        this.cb.onPickRelic(relic.id);
+      });
       this.el.relicChoices.appendChild(card);
     }
   }
@@ -371,15 +420,147 @@ export class UIController {
     this.el.resultDesc.textContent = reason;
 
     this.el.resultStars.innerHTML = [1, 2, 3]
-      .map((n) => `<img src="${n <= stars ? 'assets/core/ui/star.png' : 'assets/core/ui/star_outline.png'}" alt="">`)
+      .map(
+        (n) =>
+          `<img class="star-pop" style="--i:${n}" src="${n <= stars ? 'assets/core/ui/star.png' : 'assets/core/ui/star_outline.png'}" alt="">`
+      )
       .join('');
 
-    this.el.resScore.textContent = String(Math.floor(score));
+    this.el.resScore.textContent = '0';
     this.el.resBest.textContent = String(Math.floor(bestScore));
     this.el.resRounds.textContent = `${roundsCleared} / ${layer.rounds.length}`;
     this.el.resChain.textContent = `${maxChain} 阶`;
 
     this.el.btnResultNext.classList.toggle('hidden', !(victory && hasNextLayer));
     this.setScreen('result');
+
+    // 结算视觉状态：胜利金光 / 失败红潮
+    this.el.resultShell.classList.remove('victory', 'defeat', 'new-best');
+    this.el.resultShell.classList.add(victory ? 'victory' : 'defeat');
+    if (isNewBest) this.el.resultShell.classList.add('new-best');
+    this._spawnResultParticles(victory);
+    this._countUp(this.el.resScore, Math.floor(score), 720);
+    if (!victory) {
+      this.flash('red');
+      this.el.resultShell.classList.remove('defeat-shake');
+      void this.el.resultShell.offsetWidth;
+      this.el.resultShell.classList.add('defeat-shake');
+    } else {
+      this.flash('gold');
+    }
+  }
+
+  /** HUD 数字短促放大 */
+  _bump(el) {
+    if (!el) return;
+    el.classList.remove('bump');
+    void el.offsetWidth;
+    el.classList.add('bump');
+  }
+
+  setFps(fps) {
+    if (!this.el.hudFps) return;
+    this.el.hudFps.textContent = `${fps}`;
+    this.el.hudFps.classList.toggle('low', fps < 45);
+    this.el.hudFps.classList.toggle('mid', fps >= 45 && fps < 55);
+  }
+
+  /** 全屏闪光：gold 胜利 / red 失败 / teal 节拍 */
+  flash(kind = 'gold') {
+    const el = this.el.fxFlash;
+    if (!el) return;
+    el.className = `fx-flash flash-${kind}`;
+    void el.offsetWidth;
+    el.classList.add('on');
+    clearTimeout(this._flashTimer);
+    this._flashTimer = setTimeout(() => el.classList.remove('on'), 520);
+  }
+
+  /** 连携达成横幅 */
+  showChainBanner(depth, multiplier) {
+    const el = this.el.chainBanner;
+    if (!el) return;
+    el.innerHTML = `<strong>${depth} 阶食物链</strong><span>全局产能 ×${multiplier.toFixed(2)}</span>`;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+    clearTimeout(this.bannerTimer);
+    this.bannerTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  /** 长按 / 点击查看地块卡片 */
+  showTileTip(info, clientX, clientY) {
+    const el = this.el.tileTip;
+    if (!el || !info) return;
+    el.innerHTML = `<div class="tip-head"><span class="tip-badge" style="--tip-color:${info.color}">${info.badge}</span><strong>${info.title}</strong></div><p>${info.desc}</p>`;
+    const stage = el.parentElement.getBoundingClientRect();
+    const x = Math.min(Math.max(8, clientX - stage.left), Math.max(8, stage.width - 228));
+    const y = Math.min(Math.max(8, clientY - stage.top - 70), Math.max(8, stage.height - 110));
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.classList.add('show');
+    clearTimeout(this.tipTimer);
+    this.tipTimer = setTimeout(() => this.hideTileTip(), 3200);
+  }
+
+  hideTileTip() {
+    this.el.tileTip?.classList.remove('show');
+    clearTimeout(this.tipTimer);
+  }
+
+  showCoach(visible, { step = 1, text = '', x = 0, y = 0, onSurge = false } = {}) {
+    const layer = this.el.coachLayer;
+    if (!layer) return;
+    layer.classList.toggle('hidden', !visible);
+    if (!visible) return;
+    this.el.coachStep.textContent = step === 3 ? '最后一步' : `第 ${step} 步 / 3`;
+    this.el.coachText.textContent = text;
+    this.el.coachMark.classList.toggle('on-surge', onSurge);
+    this.el.coachMark.style.left = `${x}px`;
+    this.el.coachMark.style.top = `${y}px`;
+    const bubbleX = Math.min(Math.max(10, x - 110), window.innerWidth - 240);
+    const bh = this.el.coachBubble.offsetHeight || 132;
+    let bubbleY = y + 62;
+    if (bubbleY + bh > window.innerHeight - 8) bubbleY = y - bh - 24;
+    bubbleY = Math.min(Math.max(8, bubbleY), window.innerHeight - bh - 8);
+    this.el.coachBubble.style.left = `${bubbleX}px`;
+    this.el.coachBubble.style.top = `${bubbleY}px`;
+  }
+
+  hideCoach() {
+    this.el.coachLayer?.classList.add('hidden');
+  }
+
+  _countUp(el, target, duration) {
+    if (this.countRaf) cancelAnimationFrame(this.countRaf);
+    const start = performance.now();
+    const tick = (now) => {
+      const k = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (k < 1) this.countRaf = requestAnimationFrame(tick);
+    };
+    this.countRaf = requestAnimationFrame(tick);
+  }
+
+  _spawnResultParticles(victory) {
+    const layer = this.el.resultFx;
+    if (!layer) return;
+    layer.innerHTML = '';
+    const colors = victory
+      ? ['#fbbf24', '#5eead4', '#38bdf8', '#c084fc', '#fde68a']
+      : ['#fb7185', '#f97316', '#94a3b8', '#fecaca'];
+    const count = window.innerWidth < 480 ? 20 : 32;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('span');
+      p.className = 'res-particle';
+      p.style.setProperty('--px', `${(Math.random() - 0.5) * 320}px`);
+      p.style.setProperty('--py', `${-80 - Math.random() * 260}px`);
+      p.style.setProperty('--pd', `${0.7 + Math.random() * 0.9}s`);
+      p.style.setProperty('--pc', colors[i % colors.length]);
+      p.style.left = `${45 + Math.random() * 10}%`;
+      p.style.top = `${45 + Math.random() * 10}%`;
+      layer.appendChild(p);
+    }
   }
 }

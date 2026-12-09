@@ -12,6 +12,7 @@ const DEFAULT_SAVE = {
   totalRoundsCleared: 0,
   muted: false,
   tutorialSeen: false,
+  coachSeen: false,
 };
 
 export class SaveStore {
@@ -71,6 +72,11 @@ export class SaveStore {
 
   setTutorialSeen(seen = true) {
     this.data.tutorialSeen = Boolean(seen);
+    this._save();
+  }
+
+  setCoachSeen(seen = true) {
+    this.data.coachSeen = Boolean(seen);
     this._save();
   }
 

@@ -23,6 +23,13 @@ export class CanvasRenderer {
     this.hoverCell = null;
     this.selectedCell = null;
 
+    // 屏幕反馈动效
+    this.shakeTime = 0;
+    this.shakeDuration = 0;
+    this.shakeMag = 0;
+    this.tickPulse = 0;
+    this.chainFx = [];
+
     // 深海上升气泡粒子
     this.bubbles = Array.from({ length: 28 }, () => ({
       x: Math.random(),
@@ -45,13 +52,13 @@ export class CanvasRenderer {
 
     const cols = engine?.cols || 7;
     const rows = engine?.rows || 5;
-    const padX = 16;
-    const padY = 16;
+    const padX = 12;
+    const padY = 12;
     const maxW = Math.max(120, this.width - padX * 2);
     const maxH = Math.max(120, this.height - padY * 2);
 
     this.tileSize = Math.floor(Math.min(maxW / cols, maxH / rows));
-    this.tileSize = Math.max(36, Math.min(92, this.tileSize));
+    this.tileSize = Math.max(24, Math.min(96, this.tileSize));
 
     const boardW = this.tileSize * cols;
     const boardH = this.tileSize * rows;
@@ -69,6 +76,24 @@ export class CanvasRenderer {
     return { x: gx, y: gy };
   }
 
+  /** 屏幕震动（失败、重击感） */
+  shake(mag = 10, duration = 0.5) {
+    this.shakeMag = Math.max(this.shakeMag, mag);
+    this.shakeDuration = Math.max(this.shakeDuration, duration);
+    this.shakeTime = this.shakeDuration;
+  }
+
+  /** 代谢节拍/结算脉冲，给棋盘描边加亮 */
+  pulse(strength = 1) {
+    this.tickPulse = Math.max(this.tickPulse, strength);
+  }
+
+  /** 连携达成时在棋盘上扩散的金色冲击环 */
+  burst(x, y, color = '#fbbf24') {
+    if (this.chainFx.length > 12) this.chainFx.shift();
+    this.chainFx.push({ x, y, color, life: 1.0 });
+  }
+
   render(engine, activeTool, dt) {
     const ctx = this.ctx;
     if (!engine?.layer) return;
@@ -78,6 +103,18 @@ export class CanvasRenderer {
     const ox = this.offsetX;
     const oy = this.offsetY;
     const t = engine.simTime;
+    const fdt = dt > 0 ? dt : 1 / 60;
+
+    if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - fdt);
+    if (this.tickPulse > 0) this.tickPulse = Math.max(0, this.tickPulse - fdt * 2.6);
+    for (let i = this.chainFx.length - 1; i >= 0; i--) {
+      this.chainFx[i].life -= fdt * 1.15;
+      if (this.chainFx[i].life <= 0) this.chainFx.splice(i, 1);
+    }
+
+    const shakeK = this.shakeDuration > 0 ? this.shakeTime / this.shakeDuration : 0;
+    const shakeX = shakeK > 0 ? Math.sin(t * 91) * this.shakeMag * shakeK : 0;
+    const shakeY = shakeK > 0 ? Math.cos(t * 77) * this.shakeMag * 0.7 * shakeK : 0;
 
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
@@ -90,7 +127,7 @@ export class CanvasRenderer {
     ctx.fillRect(0, 0, this.width, this.height);
 
     for (const b of this.bubbles) {
-      b.y -= b.speed * dt;
+      b.y -= b.speed * (dt || 0.6);
       if (b.y < -0.05) {
         b.y = 1.05;
         b.x = Math.random();
@@ -102,6 +139,10 @@ export class CanvasRenderer {
       ctx.fillStyle = `rgba(186, 230, 253, ${b.alpha})`;
       ctx.fill();
     }
+
+    // 棋盘随震动偏移；背景保持稳定避免露边
+    ctx.save();
+    ctx.translate(shakeX, shakeY);
 
     // 2. 棋盘外框阴影
     const boardW = ts * engine.cols;
@@ -190,6 +231,17 @@ export class CanvasRenderer {
       }
     }
 
+    // 3.5 代谢节拍脉冲：棋盘外圈亮起再消退
+    if (this.tickPulse > 0.01) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(94, 234, 212, ${0.55 * this.tickPulse})`;
+      ctx.shadowColor = 'rgba(45, 212, 191, 0.8)';
+      ctx.shadowBlur = 18 * this.tickPulse;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(ox - 2, oy - 2, boardW + 4, boardH + 4);
+      ctx.restore();
+    }
+
     // 4. 活跃食物链能量连线（底层柔和流光通道）
     for (const link of engine.links) {
       const meta = METABOLITES[link.metabolite];
@@ -253,6 +305,20 @@ export class CanvasRenderer {
       ctx.restore();
     }
 
+    // 6.5 代谢产出：真实代谢物精灵从生物头顶缓缓升起
+    for (const fx of engine.metabFx) {
+      const img = this.assets.getImage(fx.key);
+      if (!img) continue;
+      const cx = ox + fx.x * ts;
+      const cy = oy + fx.y * ts;
+      const sz = ts * 0.26;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, fx.life * 1.6));
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, cx - sz / 2, cy - sz / 2, sz, sz);
+      ctx.restore();
+    }
+
     // 7. 放置/脉动波纹特效
     for (const r of engine.ripples) {
       const cx = ox + (r.x + 0.5) * ts;
@@ -265,6 +331,26 @@ export class CanvasRenderer {
       ctx.globalAlpha = Math.max(0, r.life * 0.85);
       ctx.lineWidth = 2.5;
       ctx.stroke();
+      ctx.restore();
+    }
+
+    // 7.5 连携达成冲击环（金色扩散 + 内圈闪光）
+    for (const fx of this.chainFx) {
+      const cx = ox + (fx.x + 0.5) * ts;
+      const cy = oy + (fx.y + 0.5) * ts;
+      const k = 1 - fx.life;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, fx.life);
+      ctx.strokeStyle = fx.color;
+      ctx.lineWidth = 4 * fx.life + 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ts * (0.25 + k * 1.6), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = Math.max(0, fx.life * 0.35);
+      ctx.fillStyle = fx.color;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ts * (0.5 + k * 0.7), 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
@@ -321,6 +407,7 @@ export class CanvasRenderer {
     }
     ctx.restore();
 
+    ctx.restore();
     ctx.restore();
   }
 

@@ -13,7 +13,7 @@
       <div class="start-shell panel-ornate">
         <header class="start-header">
           <div class="brand-row">
-            <span class="version-pill" id="version-badge">v0.2.0</span>
+            <span class="version-pill" id="version-badge">v0.3.0</span>
             <button id="btn-start-mute" class="icon-btn" type="button" title="切换静音" aria-label="切换静音">
               <img src="assets/core/icons/audioOn.png" alt="音效">
             </button>
@@ -129,6 +129,7 @@
             <span class="pill-k">总分</span>
             <strong id="hud-score">0</strong>
           </div>
+          <div class="hud-pill perf-pill" id="hud-fps" title="最近 0.5 秒帧率">60</div>
         </div>
 
         <div class="hud-controls">
@@ -168,6 +169,8 @@
 
           <div class="canvas-stage" id="stage-wrap">
             <canvas id="game-canvas" aria-label="深渊热泉海床棋盘"></canvas>
+            <div id="tile-tip" class="tile-tip" role="status"></div>
+            <div id="chain-banner" class="chain-banner" aria-live="polite"></div>
             <div id="toast-banner" class="toast-banner" aria-live="polite"></div>
             <div id="loading-overlay" class="loading-overlay hidden">
               <div class="loading-box">正在按层加载深海生态素材包...</div>
@@ -191,6 +194,7 @@
 
     <!-- ================= 状态 3：结算界面 ================= -->
     <section id="screen-result" class="screen" aria-label="结算界面">
+      <div id="result-fx" class="result-fx" aria-hidden="true"></div>
       <div class="result-shell panel-ornate">
         <div class="result-badge" id="result-badge">生态结算</div>
         <h2 id="result-title">热泉层突破！</h2>
@@ -294,6 +298,7 @@
           </div>
         </div>
         <div class="guide-keys">
+          <span>触屏：轻点放置 · 拖拽连铺 · 长按查看 · 双击拆除</span>
           <span>快捷键：<code>1–8</code> 选工具</span>
           <span><code>X</code> 拆除回收(返80%)</span>
           <span><code>E</code> 地热脉动</span>
@@ -307,6 +312,17 @@
         </button>
       </div>
     </div>
+
+    <!-- ================= 分步教练 / 全局反馈层 ================= -->
+    <div id="coach-layer" class="coach-layer hidden" aria-live="polite">
+      <div id="coach-mark" class="coach-mark" aria-hidden="true"></div>
+      <div id="coach-bubble" class="coach-bubble">
+        <span class="coach-step" id="coach-step">第 1 步 / 3</span>
+        <p id="coach-text">点一下闪动的格子放置硫菌管虫。</p>
+        <button id="btn-coach-skip" class="coach-skip" type="button">跳过引导</button>
+      </div>
+    </div>
+    <div id="fx-flash" class="fx-flash" aria-hidden="true"></div>
   </div>
 
   <script type="module" src="src/main.js"></script>
