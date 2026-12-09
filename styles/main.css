@@ -1620,7 +1620,7 @@ body.perf-on .perf-pill {
   }
 
   .metric-label {
-    font-size: 9px;
+    display: none;
   }
 
   .metric-top {

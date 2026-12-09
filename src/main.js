@@ -443,7 +443,6 @@ class AbyssFoundryApp {
         this.renderer.shake(6, 0.32);
         this.ui.flash('teal');
         this.ui.showChainBanner(res.chainDepth, this.engine.stats.chainMultiplier);
-        this.ui.showToast(`达成 ${res.chainDepth} 阶食物链！全局倍率 ×${this.engine.stats.chainMultiplier.toFixed(2)}`);
       } else if (!res.activeNow && !silent) {
         const spec = ORGANISMS[res.id];
         this.ui.showToast(`「${spec.name}」待接入上游代谢物，可用生态导管连通！`);
@@ -458,7 +457,6 @@ class AbyssFoundryApp {
         this.renderer.burst(x, y, '#fbbf24');
         this.ui.flash('teal');
         this.ui.showChainBanner(res.chainDepth, this.engine.stats.chainMultiplier);
-        this.ui.showToast(`导管接通 ${res.chainDepth} 阶食物链！`);
       }
       const info = this.engine.getTileInfo(x, y);
       if (info && !silent) this.ui.setInspector(info.badge, info.desc);
